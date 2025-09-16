@@ -8,14 +8,88 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var taskViewModel = TaskViewModel()
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationView {
+            ZStack {
+                Color.black
+                    .ignoresSafeArea()
+                
+                VStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        HStack {
+                            Text("Задачи")
+                                .font(.system(size: 34, weight: .bold))
+                                .foregroundColor(.white)
+                            Spacer()
+                        }
+                        
+                        HStack(spacing: 12) {
+                            Image(systemName: "magnifyingglass")
+                                .foregroundColor(.gray)
+                                .font(.system(size: 16))
+                            
+                            TextField("Search", text: $taskViewModel.searchText)
+                                .textFieldStyle(PlainTextFieldStyle())
+                                .foregroundColor(.white)
+                                .font(.system(size: 16))
+                            
+                            Image(systemName: "mic")
+                                .foregroundColor(.gray)
+                                .font(.system(size: 16))
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(Color.gray.opacity(0.15))
+                        .cornerRadius(12)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
+                    
+                    ScrollView {
+                        LazyVStack(spacing: 16) {
+                            ForEach(taskViewModel.filteredTasks) { task in
+                                TaskRowView(task: task, taskViewModel: taskViewModel)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 20)
+                    }
+                    
+                    Spacer()
+                    
+                    HStack {
+                        Text("\(taskViewModel.totalTasksCount) Задач")
+                            .foregroundColor(.white)
+                            .font(.system(size: 17, weight: .semibold))
+                        
+                        Spacer()
+                        
+                        Button(action: {
+                            taskViewModel.showingAddTask = true
+                        }) {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundColor(.white)
+                                .frame(width: 44, height: 44)
+                                .background(Color.yellow)
+                                .cornerRadius(10)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 18)
+                    .background(Color.gray.opacity(0.25))
+                }
+            }
+            .navigationBarHidden(true)
         }
-        .padding()
+        .sheet(isPresented: $taskViewModel.showingAddTask) {
+            AddTaskView(taskViewModel: taskViewModel)
+        }
+        .sheet(item: $taskViewModel.editingTask) { task in
+            EditTaskView(task: task, taskViewModel: taskViewModel)
+        }
     }
 }
 

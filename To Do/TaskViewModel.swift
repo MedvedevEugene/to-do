@@ -33,6 +33,10 @@ class TaskViewModel: ObservableObject {
         tasks.filter { $0.isCompleted }.count
     }
     
+    var uncompletedTasksCount: Int {
+        tasks.filter { !$0.isCompleted }.count
+    }
+    
     var totalTasksCount: Int {
         tasks.count
     }

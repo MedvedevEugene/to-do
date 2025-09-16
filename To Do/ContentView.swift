@@ -60,7 +60,9 @@ struct ContentView: View {
                     Spacer()
                     
                     HStack {
-                        Text("\(taskViewModel.totalTasksCount) Задач")
+                        Spacer()
+                        
+                        Text("\(taskViewModel.uncompletedTasksCount) Задач")
                             .foregroundColor(.white)
                             .font(.system(size: 17, weight: .semibold))
                         

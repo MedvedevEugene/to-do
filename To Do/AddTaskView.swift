@@ -14,6 +14,8 @@ struct AddTaskView: View {
     @State private var title = ""
     @State private var description = ""
     @State private var selectedDate = Date()
+    @State private var showingDatePicker = false
+    @State private var showingSaveAlert = false
     
     var body: some View {
         NavigationView {
@@ -21,10 +23,14 @@ struct AddTaskView: View {
                 Color.black
                     .ignoresSafeArea()
                 
-                VStack(spacing: 24) {
+                VStack(spacing: 0) {
                     HStack {
                         Button(action: {
-                            presentationMode.wrappedValue.dismiss()
+                            if hasChanges() {
+                                showingSaveAlert = true
+                            } else {
+                                presentationMode.wrappedValue.dismiss()
+                            }
                         }) {
                             HStack(spacing: 4) {
                                 Image(systemName: "chevron.left")
@@ -39,66 +45,86 @@ struct AddTaskView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
+                    .padding(.bottom, 16)
                     
-                    VStack(alignment: .leading, spacing: 20) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Название задачи")
-                                .font(.headline)
-                                .foregroundColor(.white)
+                    VStack(alignment: .leading, spacing: 0) {
+                        TextField("Название задачи", text: $title)
+                            .font(.system(size: 28, weight: .bold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 4)
+                        
+                        HStack {
+                            Text(selectedDate, style: .date)
+                                .font(.system(size: 15))
+                                .foregroundColor(.gray)
+                                .padding(.horizontal, 20)
+                                .padding(.bottom, 20)
+                                .onTapGesture {
+                                    showingDatePicker = true
+                                }
                             
-                            TextField("Введите название", text: $title)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .padding()
-                                .background(Color.gray.opacity(0.2))
-                                .cornerRadius(10)
-                                .foregroundColor(.white)
+                            Spacer()
+                        }
+                        .sheet(isPresented: $showingDatePicker) {
+                            ZStack {
+                                Color.black.ignoresSafeArea()
+                                
+                                HStack {
+                                    Spacer()
+                                    
+                                    VStack(spacing: 0) {
+                                        Spacer()
+                                            .frame(height: 100)
+                                        
+                                        DatePicker("", selection: $selectedDate, displayedComponents: .date)
+                                            .datePickerStyle(WheelDatePickerStyle())
+                                            .colorScheme(.dark)
+                                            .frame(width: 300)
+                                        
+                                        Button("Готово") {
+                                            showingDatePicker = false
+                                        }
+                                        .foregroundColor(.yellow)
+                                        .padding()
+                                        
+                                        Spacer()
+                                            .frame(height: 100)
+                                    }
+                                    
+                                    Spacer()
+                                }
+                            }
                         }
                         
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Описание")
-                                .font(.headline)
-                                .foregroundColor(.white)
-                            
-                            TextField("Введите описание", text: $description, axis: .vertical)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .padding()
-                                .background(Color.gray.opacity(0.2))
-                                .cornerRadius(10)
-                                .foregroundColor(.white)
-                                .lineLimit(3...6)
-                        }
-                        
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Дата")
-                                .font(.headline)
-                                .foregroundColor(.white)
-                            
-                            DatePicker("", selection: $selectedDate, displayedComponents: .date)
-                                .datePickerStyle(CompactDatePickerStyle())
-                                .colorScheme(.dark)
-                        }
+                        TextEditor(text: $description)
+                            .font(.system(size: 17))
+                            .foregroundColor(.white)
+                            .background(Color.black)
+                            .scrollContentBackground(.hidden)
+                            .padding(.horizontal, 20)
                     }
-                    .padding(.horizontal, 20)
                     
                     Spacer()
-                    
-                    Button(action: saveTask) {
-                        Text("Сохранить")
-                            .font(.headline)
-                            .foregroundColor(.black)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.yellow)
-                            .cornerRadius(10)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 20)
-                    .disabled(title.isEmpty)
-                    .opacity(title.isEmpty ? 0.5 : 1.0)
                 }
             }
             .navigationBarHidden(true)
+            .alert("Сохранить изменения?", isPresented: $showingSaveAlert) {
+                Button("Отмена", role: .cancel) { }
+                Button("Не сохранять", role: .destructive) {
+                    presentationMode.wrappedValue.dismiss()
+                }
+                Button("Сохранить") {
+                    saveTask()
+                }
+            } message: {
+                Text("У вас есть несохраненные изменения. Хотите сохранить их?")
+            }
         }
+    }
+    
+    private func hasChanges() -> Bool {
+        return !title.isEmpty || !description.isEmpty
     }
     
     private func saveTask() {

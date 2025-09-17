@@ -45,7 +45,7 @@ class APIService {
                 let tasks = response.todos.map { dummyTask in
                     Task(
                         title: dummyTask.todo,
-                        description: "Задача из API (ID: \(dummyTask.id))",
+                        description: "",
                         isCompleted: dummyTask.completed,
                         date: Date()
                     )

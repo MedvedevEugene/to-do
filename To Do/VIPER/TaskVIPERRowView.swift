@@ -41,11 +41,13 @@ struct TaskVIPERRowView: View {
                         .foregroundColor(.white)
                         .strikethrough(task.isCompleted)
                     
-                    Text(task.description)
-                        .font(.system(size: 15))
-                        .foregroundColor(.white)
-                        .lineLimit(3)
-                        .strikethrough(task.isCompleted)
+                    if !task.description.isEmpty {
+                        Text(task.description)
+                            .font(.system(size: 15))
+                            .foregroundColor(.white)
+                            .lineLimit(3)
+                            .strikethrough(task.isCompleted)
+                    }
                     
                     Text(dateFormatter.string(from: task.date))
                         .font(.system(size: 13))

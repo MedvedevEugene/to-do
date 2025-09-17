@@ -1,9 +1,3 @@
-//
-//  AddTaskView.swift
-//  To Do
-//
-//  Created by Евгений Медведев on 16.09.2025.
-//
 
 import SwiftUI
 

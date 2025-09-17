@@ -1,9 +1,3 @@
-//
-//  EditTaskView.swift
-//  To Do
-//
-//  Created by Евгений Медведев on 16.09.2025.
-//
 
 import SwiftUI
 
@@ -114,6 +108,17 @@ struct EditTaskView: View {
                             .background(Color.black)
                             .scrollContentBackground(.hidden)
                             .padding(.horizontal, 20)
+                        
+                        HStack {
+                            Toggle("Выполнена", isOn: $isCompleted)
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundColor(.white)
+                                .toggleStyle(SwitchToggleStyle(tint: .yellow))
+                            
+                            Spacer()
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 16)
                     }
                     
                     Spacer()

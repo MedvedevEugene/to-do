@@ -1,20 +1,15 @@
-//
-//  Task.swift
-//  To Do
-//
-//  Created by Евгений Медведев on 16.09.2025.
-//
 
 import Foundation
 
 struct Task: Identifiable, Codable {
-    let id = UUID()
+    let id: UUID
     var title: String
     var description: String
     var isCompleted: Bool
     var date: Date
     
-    init(title: String, description: String, isCompleted: Bool = false, date: Date = Date()) {
+    init(id: UUID = UUID(), title: String, description: String, isCompleted: Bool = false, date: Date = Date()) {
+        self.id = id
         self.title = title
         self.description = description
         self.isCompleted = isCompleted

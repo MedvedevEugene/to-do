@@ -1,9 +1,3 @@
-//
-//  ContentView.swift
-//  To Do
-//
-//  Created by Евгений Медведев on 16.09.2025.
-//
 
 import SwiftUI
 
@@ -47,14 +41,28 @@ struct ContentView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
                     
-                    ScrollView {
-                        LazyVStack(spacing: 16) {
-                            ForEach(taskViewModel.filteredTasks) { task in
-                                TaskRowView(task: task, taskViewModel: taskViewModel)
-                            }
+                    if taskViewModel.isLoading {
+                        VStack {
+                            Spacer()
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: .yellow))
+                                .scaleEffect(1.5)
+                            Text("Загрузка задач...")
+                                .foregroundColor(.white)
+                                .font(.system(size: 16))
+                                .padding(.top, 16)
+                            Spacer()
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 20)
+                    } else {
+                        ScrollView {
+                            LazyVStack(spacing: 16) {
+                                ForEach(taskViewModel.filteredTasks) { task in
+                                    TaskRowView(task: task, taskViewModel: taskViewModel)
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.top, 20)
+                        }
                     }
                     
                     Spacer()

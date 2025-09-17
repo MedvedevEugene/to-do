@@ -1,9 +1,3 @@
-//
-//  TaskViewModel.swift
-//  To Do
-//
-//  Created by Евгений Медведев on 16.09.2025.
-//
 
 import Foundation
 import SwiftUI
@@ -13,9 +7,15 @@ class TaskViewModel: ObservableObject {
     @Published var searchText: String = ""
     @Published var showingAddTask = false
     @Published var editingTask: Task?
+    @Published var isLoading = false
+    
+    private let coreDataManager = CoreDataManager.shared
+    private let apiService = APIService.shared
     
     init() {
-        loadTasks()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.loadTasks()
+        }
     }
     
     var filteredTasks: [Task] {
@@ -42,26 +42,30 @@ class TaskViewModel: ObservableObject {
     }
     
     func addTask(_ task: Task) {
-        tasks.append(task)
-        saveTasks()
+        DispatchQueue.main.async {
+            self.tasks.append(task)
+        }
     }
     
     func updateTask(_ task: Task) {
-        if let index = tasks.firstIndex(where: { $0.id == task.id }) {
-            tasks[index] = task
-            saveTasks()
+        DispatchQueue.main.async {
+            if let index = self.tasks.firstIndex(where: { $0.id == task.id }) {
+                self.tasks[index] = task
+            }
         }
     }
     
     func deleteTask(_ task: Task) {
-        tasks.removeAll { $0.id == task.id }
-        saveTasks()
+        DispatchQueue.main.async {
+            self.tasks.removeAll { $0.id == task.id }
+        }
     }
     
     func toggleTaskCompletion(_ task: Task) {
-        if let index = tasks.firstIndex(where: { $0.id == task.id }) {
-            tasks[index].isCompleted.toggle()
-            saveTasks()
+        DispatchQueue.main.async {
+            if let index = self.tasks.firstIndex(where: { $0.id == task.id }) {
+                self.tasks[index].isCompleted.toggle()
+            }
         }
     }
     
@@ -73,10 +77,31 @@ class TaskViewModel: ObservableObject {
         editingTask = nil
     }
     
-    private func saveTasks() {
+    private func loadTasks() {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            DispatchQueue.main.async {
+                self?.loadTasksFromAPI()
+            }
+        }
     }
     
-    private func loadTasks() {
-        tasks = Task.sampleTasks
+    private func loadTasksFromAPI() {
+        DispatchQueue.main.async {
+            self.isLoading = true
+        }
+        
+        apiService.fetchTasks { [weak self] result in
+            DispatchQueue.main.async {
+                self?.isLoading = false
+                
+                switch result {
+                case .success(let apiTasks):
+                    self?.tasks = apiTasks
+                case .failure(let error):
+                    print("API Error: \(error)")
+                    self?.tasks = Task.sampleTasks
+                }
+            }
+        }
     }
 }

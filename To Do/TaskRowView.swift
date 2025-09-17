@@ -19,7 +19,7 @@ struct TaskRowView: View {
     }
     
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 16) {
                 Button(action: {
                     taskViewModel.toggleTaskCompletion(task)
@@ -49,7 +49,7 @@ struct TaskRowView: View {
                     
                     Text(task.description)
                         .font(.system(size: 15))
-                        .foregroundColor(.gray)
+                        .foregroundColor(.white)
                         .lineLimit(3)
                         .strikethrough(task.isCompleted)
                     
@@ -62,26 +62,28 @@ struct TaskRowView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 20)
-            .background(Color.gray.opacity(0.1))
-            .cornerRadius(16)
+            .background(showingActionSheet ? Color.gray.opacity(0.3) : Color.gray.opacity(0.2))
+            .cornerRadius(12)
             .contentShape(Rectangle())
-            .onTapGesture {
-                showingActionSheet = true
-            }
-        }
-        .confirmationDialog("Выберите действие", isPresented: $showingActionSheet, titleVisibility: .visible) {
-            Button("Редактировать") {
-                taskViewModel.startEditing(task)
+            .contextMenu {
+                Button(action: {
+                    taskViewModel.startEditing(task)
+                }) {
+                    Label("Редактировать", systemImage: "pencil")
+                }
+                
+                Button(action: {
+                }) {
+                    Label("Поделиться", systemImage: "square.and.arrow.up")
+                }
+                
+                Button(role: .destructive, action: {
+                    taskViewModel.deleteTask(task)
+                }) {
+                    Label("Удалить", systemImage: "trash")
+                }
             }
             
-            Button("Поделиться") {
-            }
-            
-            Button("Удалить", role: .destructive) {
-                taskViewModel.deleteTask(task)
-            }
-            
-            Button("Отмена", role: .cancel) { }
         }
     }
 }
